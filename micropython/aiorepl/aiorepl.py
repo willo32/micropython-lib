@@ -7,6 +7,10 @@ import sys
 import time
 import asyncio
 
+import logging
+
+log = logging.getLogger("repl")
+
 # Import statement (needs to be global, and does not return).
 _RE_IMPORT = re.compile("^import ([^ ]+)( as ([^ ]+))?")
 _RE_FROM_IMPORT = re.compile("^from [^ ]+ import ([^ ]+)( as ([^ ]+))?")
@@ -29,6 +33,8 @@ CHAR_CTRL_E = const(5)
 async def execute(code, g, s):
     if not code.strip():
         return
+
+    log.debug(f"--> {code}")
 
     try:
         if "await " in code:
@@ -146,6 +152,7 @@ async def task(g=None, prompt="--> "):
 
                             result = await execute(cmd, g, s)
                             if result is not None:
+                                log.debug(f"<-- {result}")
                                 sys.stdout.write(repr(result))
                                 sys.stdout.write("\n")
                         break
